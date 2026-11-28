@@ -1,7 +1,7 @@
 services:
 # Uptime-kuma - Monitors all the containers and services
   uptime-kuma:
-    image: louislam/uptime-kuma:latest
+    image: louislam/uptime-kuma:2.5.12
     container_name: uptime-kuma
     volumes:
       - $CONTAINER_PATH/uptime-kuma/data:/app/data

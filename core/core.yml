@@ -9,6 +9,13 @@ networks:
     ipam:
       config:
         - subnet: 192.168.91.0/24
+  socket_proxy_wud:
+    name: socket_proxy_wud
+    driver: bridge
+    internal: true   # sem saida; so WUD <-> socket-proxy-wud
+    ipam:
+      config:
+        - subnet: 192.168.92.0/24
   traefik:
     name: traefik
     driver: bridge
@@ -80,7 +87,8 @@ include:
   - $PROJECT_PATH/media-stack/bazarr.yml
   - $PROJECT_PATH/media-stack/prowlarr.yml
   # - $PROJECT_PATH/media-stack/overseerr.yml   # removido na migracao (2026-11)
-  - $PROJECT_PATH/media-stack/jellyseerr.yml
+  # - $PROJECT_PATH/media-stack/jellyseerr.yml   # substituido pelo Seerr (G4, 2026-11)
+  - $PROJECT_PATH/media-stack/seerr.yml
 
     #### TOOLS ####
-  - $PROJECT_PATH/core/hrconvert2.yml 
+  # - $PROJECT_PATH/core/hrconvert2.yml   # removido (imagem de 2022 sem manutencao) 2026-11

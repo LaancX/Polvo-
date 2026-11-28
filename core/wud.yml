@@ -1,8 +1,9 @@
 services:
   # What's up Docker? - Just like watchtower but cooler
   whatsupdocker:
-    image: getwud/wud
+    image: getwud/wud:9.9.0
     container_name: wud
+    restart: unless-stopped
     security_opt:
       - no-new-privileges:true
     # volumes:
@@ -10,12 +11,12 @@ services:
     # profiles: ["core", "all"]
     networks:
       - traefik
-      - socket_proxy
+      - socket_proxy_wud
     # ports:
     #   - 3000:3000
     environment:
       TZ: $TZ
-      DOCKER_HOST: tcp://socket-proxy:2375
+      DOCKER_HOST: tcp://socket-proxy-wud:2375
       WUD_AUTH_ADMIN_USER: rafa
       WUD_AUTH_ADMIN_PASSWORD__FILE: /run/secrets/wud_admin_password
     volumes:
@@ -35,10 +36,3 @@ services:
       - "traefik.http.routers.wud.tls=true"
       # Redirect from http to https
       - "traefik.http.middlewares.wud-https-redirect.redirectscheme.scheme=https"
-      # Homepage's
-      - homepage.group=Updates
-      - homepage.name=What's up Docker
-      - homepage.icon=$ICON_WEB/wud-light.png
-      - homepage.href=https://whatsupdocker.$DOMAIN
-      - homepage.widget.type=whatsupdocker
-      - homepage.widget.url=https://whatsupdocker.$DOMAIN

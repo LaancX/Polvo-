@@ -1,7 +1,7 @@
 services:
   # Dozzle - Real-time Docker Log Viewer
   dozzle:
-    image: amir20/dozzle:latest
+    image: amir20/dozzle:v11.5.0
     container_name: dozzle
     security_opt:
       - no-new-privileges:true
@@ -15,12 +15,14 @@ services:
     #   - "8082:8080"
     environment:
       DOZZLE_LEVEL: info
-      DOZZLE_TAILSIZE: 300
       DOZZLE_FILTER: "status=running"
       # DOZZLE_FILTER: "label=log_me" # limits logs displayed to containers with this label
-      DOCKER_HOST: tcp://socket-proxy:2375
-    # volumes:
-    #  - /var/run/docker.sock:/var/run/docker.sock # Use Docker Socket Proxy instead for improved security
+      DOCKER_HOST: tcp://socket-proxy:2375  # acesso ao Docker so pelo socket-proxy
+      DOZZLE_NO_ANALYTICS: "true"
+    # Sem /var/run/docker.sock: o Docker e acessado via socket-proxy (DOCKER_HOST)
+    volumes:
+      # /data: usuarios (users.yml) e escolhas do setup wizard (dozzle.yml)
+      - $CONTAINER_PATH/dozzle/data:/data
     labels:
       - "traefik.enable=true"
       # Service (app port)

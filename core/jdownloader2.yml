@@ -1,8 +1,9 @@
 version: '3'
 services:
   jdownloader-2:
-    image: jlesage/jdownloader-2
+    image: jlesage/jdownloader-2:v26.11.2
     container_name: jdownloader2
+    restart: unless-stopped
     security_opt:
       - no-new-privileges:true
     # profiles: ["apps", "all"] 

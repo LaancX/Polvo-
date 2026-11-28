@@ -1,7 +1,7 @@
 services:
   # Jellyseerr - Manages requests for the media library
   jellyseerr:
-    image: fallenbagel/jellyseerr:latest
+    image: fallenbagel/jellyseerr:2.7.3-deprecated
     container_name: jellyseerr
     security_opt:
       - no-new-privileges:true

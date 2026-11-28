@@ -1,7 +1,7 @@
 services:
   # File Browser - Explorer
   filebrowser:
-    image: filebrowser/filebrowser:s6
+    image: filebrowser/filebrowser:v2.63.23-s6
     container_name: filebrowser
     security_opt:
       - no-new-privileges:true

@@ -1,7 +1,7 @@
 services:
   # Bazarr - Manages and downloads subtitles based on my requirements
   bazarr:
-    image: lscr.io/linuxserver/bazarr:latest
+    image: lscr.io/linuxserver/bazarr:v1.6.2-ls374
     container_name: bazarr
     security_opt:
       - no-new-privileges:true
