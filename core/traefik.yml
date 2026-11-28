@@ -37,6 +37,9 @@ services:
       - "$CONTAINER_PATH/traefik/traefik.yml:/traefik.yml:ro"
       - $LOG_PATH:/logs
     labels:
+      # WUD (2026-11-28): arquivo a reescrever e politica de auto-update
+      - "wud.compose.file=$PROJECT_PATH/core/traefik.yml"
+      - "wud.trigger.include=dockercompose.auto:patch,gotify.avisos"
       - "traefik.enable=true"
                         #-------- Secure --------
       # HTTP Routers                        

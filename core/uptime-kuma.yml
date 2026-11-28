@@ -14,6 +14,9 @@ services:
       - socket_proxy
     restart: unless-stopped
     labels:
+      # WUD (2026-11-28): arquivo a reescrever e politica de auto-update
+      - "wud.compose.file=$PROJECT_PATH/core/uptime-kuma.yml"
+      - "wud.trigger.include=dockercompose.auto:minor,gotify.avisos"
       - "traefik.enable=true"
       # Service (app port)
       - "traefik.http.services.uptime-kuma.loadbalancer.server.port=3001"

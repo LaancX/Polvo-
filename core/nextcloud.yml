@@ -68,6 +68,9 @@ services:
   nc-redis:
     image: redis:8.12.0-alpine
     container_name: nc-redis
+    labels:
+      - "wud.compose.file=$PROJECT_PATH/core/nextcloud.yml"
+      - "wud.trigger.include=dockercompose.auto:patch,gotify.avisos"
     hostname: nc-redis
     restart: unless-stopped
     networks:

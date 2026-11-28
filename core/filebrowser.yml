@@ -19,6 +19,9 @@ services:
       PUID: $PUID
       PGID: $PGID
     labels:
+      # WUD (2026-11-28): arquivo a reescrever e politica de auto-update
+      - "wud.compose.file=$PROJECT_PATH/core/filebrowser.yml"
+      - "wud.trigger.include=dockercompose.auto:minor,gotify.avisos"
       - "traefik.enable=true"
       # Service (app port)
       - "traefik.http.services.filebrowser.loadbalancer.server.port=80"

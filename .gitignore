@@ -3,3 +3,4 @@ secret*
 logs/
 *.bak
 *.bak-*
+*.back

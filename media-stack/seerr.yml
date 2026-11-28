@@ -21,6 +21,9 @@ services:
       retries: 3
     restart: unless-stopped
     labels:
+      # WUD (2026-11-28): arquivo a reescrever e politica de auto-update
+      - "wud.compose.file=$PROJECT_PATH/media-stack/seerr.yml"
+      - "wud.trigger.include=dockercompose.auto:minor,gotify.avisos"
       - "traefik.enable=true"
       - "traefik.http.services.seerr.loadbalancer.server.port=5055"
       - "traefik.http.routers.seerr.rule=Host(`seerr.$DOMAIN`) || Host(`jellyseerr.$DOMAIN`)"

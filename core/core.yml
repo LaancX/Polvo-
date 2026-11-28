@@ -47,6 +47,8 @@ secrets:
     file: $SECRETS_PATH/basic_auth_credentials
   wud_admin_password:
     file: $SECRETS_PATH/wud_admin_password
+  gotify_wud_token:
+    file: $SECRETS_PATH/gotify_wud_token
 
 # Include core and media services
 include:
