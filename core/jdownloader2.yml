@@ -1,8 +1,9 @@
 version: '3'
 services:
   jdownloader-2:
-    image: jlesage/jdownloader-2
+    image: jlesage/jdownloader-2:v26.11.2
     container_name: jdownloader2
+    restart: unless-stopped
     security_opt:
       - no-new-privileges:true
     # profiles: ["apps", "all"] 
@@ -14,6 +15,9 @@ services:
       - $CONTAINER_PATH/jdownloader-2/config:/config:rw
       - $DATA_PATH/downloads:/output:rw
     labels:
+      # WUD (2026-11-28): arquivo a reescrever e politica de auto-update
+      - "wud.compose.file=$PROJECT_PATH/core/jdownloader2.yml"
+      - "wud.trigger.include=dockercompose.auto:minor,gotify.avisos"
       - "traefik.enable=true"
       # Service (app port)
       - "traefik.http.services.jdownloader2.loadbalancer.server.port=5800"

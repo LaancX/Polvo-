@@ -1,7 +1,7 @@
 services:
   # Sonarr - Automatically download TV Shows via Usenet and the qBittorrent
   sonarr:
-    image: lscr.io/linuxserver/sonarr:latest
+    image: lscr.io/linuxserver/sonarr:4.0.20.3014-ls7
     container_name: sonarr
     security_opt:
       - no-new-privileges:true
@@ -25,6 +25,9 @@ services:
     #   - 8989:8989
     restart: unless-stopped
     labels:
+      # WUD (2026-11-28): arquivo a reescrever e politica de auto-update
+      - "wud.compose.file=$PROJECT_PATH/media-stack/sonarr.yml"
+      - "wud.trigger.include=dockercompose.auto:minor,gotify.avisos"
       - "traefik.enable=true"
       # Service (app port)
       - "traefik.http.services.sonarr.loadbalancer.server.port=8989"

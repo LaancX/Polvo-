@@ -1,7 +1,7 @@
 services:
 # Prowlarr - Gives the indexers to the arrs services
   prowlarr:
-    image: lscr.io/linuxserver/prowlarr:latest
+    image: lscr.io/linuxserver/prowlarr:3.1.0.5799-ls170
     container_name: prowlarr
     security_opt:
       - no-new-privileges:true
@@ -19,6 +19,9 @@ services:
     #   - 9696:9696
     restart: unless-stopped
     labels:
+      # WUD (2026-11-28): arquivo a reescrever e politica de auto-update
+      - "wud.compose.file=$PROJECT_PATH/media-stack/prowlarr.yml"
+      - "wud.trigger.include=dockercompose.auto:minor,gotify.avisos"
       - "traefik.enable=true"
       # Service (app port)
       - "traefik.http.services.prowlarr.loadbalancer.server.port=9696"

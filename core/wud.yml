@@ -1,8 +1,10 @@
 services:
   # What's up Docker? - Just like watchtower but cooler
   whatsupdocker:
-    image: getwud/wud
+    image: getwud/wud:9.9.0
     container_name: wud
+    user: "1000:1000"   # rafa: os ymls reescritos pelo WUD nascem rafa:rafa (2026-11-28)
+    restart: unless-stopped
     security_opt:
       - no-new-privileges:true
     # volumes:
@@ -10,18 +12,40 @@ services:
     # profiles: ["core", "all"]
     networks:
       - traefik
-      - socket_proxy
+      - socket_proxy_wud
     # ports:
     #   - 3000:3000
     environment:
       TZ: $TZ
-      DOCKER_HOST: tcp://socket-proxy:2375
+      DOCKER_HOST: tcp://socket-proxy-wud:2375
       WUD_AUTH_ADMIN_USER: rafa
       WUD_AUTH_ADMIN_PASSWORD__FILE: /run/secrets/wud_admin_password
+      # Watcher (2026-11-28): checagem diaria 05:00 (TZ), espera de 3 dias antes de considerar uma versao nova
+      WUD_WATCHER_LOCAL_HOST: socket-proxy-wud
+      WUD_WATCHER_LOCAL_PORT: "2375"
+      WUD_WATCHER_LOCAL_CRON: "0 5 * * *"
+      WUD_WATCHER_LOCAL_DELAY: 3d
+      # Avisos no Gotify (app "WUD"), direto pela rede interna (nao depende do Traefik)
+      WUD_TRIGGER_GOTIFY_AVISOS_URL: http://gotify
+      WUD_TRIGGER_GOTIFY_AVISOS_TOKEN__FILE: /run/secrets/gotify_wud_token
+      WUD_TRIGGER_GOTIFY_AVISOS_PRIORITY: "5"
+      WUD_TRIGGER_GOTIFY_AVISOS_EVENTS: available,success,failure,rollback
+      # Auto-update (2026-11-28): reescreve a tag no yml do servico (label wud.compose.file) e recria.
+      # So containers com a label wud.trigger.include=dockercompose.auto:<minor|patch> (INCLUDEBYDEFAULT=false).
+      WUD_TRIGGER_DOCKERCOMPOSE_AUTO_DRYRUN: "false"
+      WUD_TRIGGER_DOCKERCOMPOSE_AUTO_ROLLBACK: "true"   # volta o container antigo se ficar unhealthy/cair
+      WUD_TRIGGER_DOCKERCOMPOSE_AUTO_INCLUDEBYDEFAULT: "false"
+      WUD_TRIGGER_DOCKERCOMPOSE_AUTO_THRESHOLD: patch
+      WUD_TRIGGER_DOCKERCOMPOSE_AUTO_BACKUP: "false"
+      WUD_TRIGGER_DOCKERCOMPOSE_AUTO_PRUNE: "false"
     volumes:
       - $CONTAINER_PATH/wud/store:/store
+      # ymls que o trigger dockercompose reescreve (mesmo caminho dentro e fora)
+      - $PROJECT_PATH/core:$PROJECT_PATH/core
+      - $PROJECT_PATH/media-stack:$PROJECT_PATH/media-stack
     secrets:
       - wud_admin_password
+      - gotify_wud_token
       
     labels:
       - "traefik.enable=true"
@@ -35,10 +59,3 @@ services:
       - "traefik.http.routers.wud.tls=true"
       # Redirect from http to https
       - "traefik.http.middlewares.wud-https-redirect.redirectscheme.scheme=https"
-      # Homepage's
-      - homepage.group=Updates
-      - homepage.name=What's up Docker
-      - homepage.icon=$ICON_WEB/wud-light.png
-      - homepage.href=https://whatsupdocker.$DOMAIN
-      - homepage.widget.type=whatsupdocker
-      - homepage.widget.url=https://whatsupdocker.$DOMAIN

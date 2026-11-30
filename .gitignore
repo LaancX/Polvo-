@@ -2,3 +2,5 @@ Polvo-.code-workspace
 secret*
 logs/
 *.bak
+*.bak-*
+*.back

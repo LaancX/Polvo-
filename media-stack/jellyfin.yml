@@ -1,7 +1,7 @@
 services:
 # Jellyfin - All the media and cool stuff
   jellyfin:
-    image: jellyfin/jellyfin:latest
+    image: jellyfin/jellyfin:12.4.20261026-211555
     container_name: jellyfin
     security_opt:
       - no-new-privileges:true
@@ -24,6 +24,9 @@ services:
       UMASK_SET: 022
       TZ: $TZ
     labels:
+      # WUD (2026-11-28): arquivo a reescrever e politica de auto-update
+      - "wud.compose.file=$PROJECT_PATH/media-stack/jellyfin.yml"
+      - "wud.trigger.include=dockercompose.auto:minor,gotify.avisos"
       - "traefik.enable=true"
       # Service (app port)
       - "traefik.http.services.jellyfin.loadbalancer.server.port=8096"

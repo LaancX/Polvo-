@@ -2,7 +2,7 @@ services:
 # Radarr - Automatically download movies via Usenet and the qBittorrent
   radarr:
     container_name: radarr
-    image: linuxserver/radarr:latest
+    image: linuxserver/radarr:7.0.3.10918-ls328
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
@@ -24,6 +24,9 @@ services:
       - $DATA_PATH/downloads:/downloads
       - "/etc/localtime:/etc/localtime:ro"
     labels:
+      # WUD (2026-11-28): arquivo a reescrever e politica de auto-update
+      - "wud.compose.file=$PROJECT_PATH/media-stack/radarr.yml"
+      - "wud.trigger.include=dockercompose.auto:minor,gotify.avisos"
       - "traefik.enable=true"
       # Service (app port)
       - "traefik.http.services.radarr.loadbalancer.server.port=7878"

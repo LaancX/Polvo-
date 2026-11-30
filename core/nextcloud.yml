@@ -1,7 +1,7 @@
 services:
 # Google drive but cooler
   nextcloud:
-    image: nextcloud:31.0
+    image: nextcloud:35.0.3
     # image: nextcloud:30.0.1   #21
     container_name: nextcloud
     hostname: nextcloud
@@ -20,7 +20,11 @@ services:
     environment:
       REDIS_HOST: nc-redis
       NEXTCLOUD_TRUSTED_DOMAIN: https://nextcloud.$DOMAIN
-      # TRUSTED_PROXIES: 172.22.0.0/16
+      # Proxy reverso (Traefik) - README da imagem, "behind a reverse proxy" (2026-11-28):
+      APACHE_DISABLE_REWRITE_IP: "1"          # Apache nao reescreve o IP; o Nextcloud le X-Forwarded-*
+      TRUSTED_PROXIES: "192.168.90.254"       # IP fixo do Traefik na rede traefik
+      OVERWRITEPROTOCOL: "https"
+      OVERWRITECLIURL: "https://nextcloud.$DOMAIN"
     labels:
       - "traefik.enable=true"
       # Service (app port)
@@ -38,7 +42,7 @@ services:
 
 # Nextcloud Database
   nextcloud-db:
-    image: mariadb:11.5.2   #10.5
+    image: mariadb:11.8.10   # LTS; upgrade 11.5.2 -> 11.8 no G5 (2026-11)
     container_name: nc-db
     hostname: nc-db
     restart: unless-stopped
@@ -56,16 +60,36 @@ services:
     environment:
       MYSQL_USER: nextcloud
       MYSQL_DATABASE: nextcloud
+      MARIADB_AUTO_UPGRADE: "1"   # roda mariadb-upgrade ao trocar de versao
       MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_root_password
       MYSQL_PASSWORD_FILE: /run/secrets/db_password
 
 # Speeds up Nextcloud by reducing the time spent "looking" for things
   nc-redis:
-    image: redis:6.2-alpine
+    image: redis:8.12.0-alpine
     container_name: nc-redis
+    labels:
+      - "wud.compose.file=$PROJECT_PATH/core/nextcloud.yml"
+      - "wud.trigger.include=dockercompose.auto:patch,gotify.avisos"
     hostname: nc-redis
     restart: unless-stopped
     networks:
       - nextcloud
     volumes:
       - ${CONTAINER_PATH}/redis-nextcloud/config:/data   
+
+# Tarefas de fundo do Nextcloud: cron.php a cada 5 min (padrao da imagem oficial, entrypoint /cron.sh)
+  nextcloud-cron:
+    image: nextcloud:35.0.3   # manter a mesma tag do servico nextcloud
+    container_name: nc-cron
+    hostname: nc-cron
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    entrypoint: /cron.sh
+    networks:
+      - nextcloud
+    volumes:
+      - $HOME_SERVER_PATH/nextcloud/:/var/www/html
+    depends_on:
+      - nextcloud

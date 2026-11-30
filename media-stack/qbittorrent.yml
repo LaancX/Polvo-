@@ -1,7 +1,7 @@
 services:
   # Qbittorrent - We all know what it is
   qbittorrent:
-    image: lscr.io/linuxserver/qbittorrent:latest
+    image: lscr.io/linuxserver/qbittorrent:5.3.1_v2.1.3-ls490
     container_name: qbittorrent
     security_opt:
       - no-new-privileges:true
@@ -25,6 +25,9 @@ services:
     #   - 6881:6881
     #   - 6881:6881/udp
     labels:
+      # WUD (2026-11-28): arquivo a reescrever e politica de auto-update
+      - "wud.compose.file=$PROJECT_PATH/media-stack/qbittorrent.yml"
+      - "wud.trigger.include=dockercompose.auto:minor,gotify.avisos"
       - "traefik.enable=true"
       # Service (app port)
       - "traefik.http.services.qbittorrent.loadbalancer.server.port=8080"
