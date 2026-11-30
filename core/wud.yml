@@ -18,8 +18,6 @@ services:
     environment:
       TZ: $TZ
       DOCKER_HOST: tcp://socket-proxy-wud:2375
-      WUD_AUTH_ADMIN_USER: rafa
-      WUD_AUTH_ADMIN_PASSWORD__FILE: /run/secrets/wud_admin_password
       # Watcher (2026-11-28): checagem diaria 05:00 (TZ), espera de 3 dias antes de considerar uma versao nova
       WUD_WATCHER_LOCAL_HOST: socket-proxy-wud
       WUD_WATCHER_LOCAL_PORT: "2375"
@@ -44,7 +42,6 @@ services:
       - $PROJECT_PATH/core:$PROJECT_PATH/core
       - $PROJECT_PATH/media-stack:$PROJECT_PATH/media-stack
     secrets:
-      - wud_admin_password
       - gotify_wud_token
       
     labels:
