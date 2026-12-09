@@ -1,0 +1,121 @@
+services:
+  # Meeting Reporter - vídeo de reunião (Teams/OBS) -> transcrição + prints + relatório HTML em PT-BR
+  # Código e Dockerfile: repositório PRIVADO LaancX/meeting-reporter, clonado em ~/meeting-reporter (deploy key só leitura)
+  # Uma imagem, dois papéis: "web" (login, upload, fila, histórico) e "worker" (ffmpeg, faster-whisper, Claude, mmdc).
+  # Os dois se falam só pelo SQLite em /data (fila de jobs). Sem Redis, sem API interna.
+
+  # Página: login, upload em pedaços, status dos jobs, histórico e download. Não tem o token do Claude.
+  meeting-reporter-web:
+    build:
+      context: $HOME/meeting-reporter
+    image: local/meeting-reporter:0.5.0
+    container_name: meeting-reporter-web
+    command: ["web"]
+    user: "1000:1000"
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    networks:
+      - traefik
+    environment:
+      - TZ=$TZ
+      - MR_DATA_DIR=/data
+      - MR_WORK_DIR=/work
+      - MR_PASSWORD_HASH_FILE=/run/secrets/meeting_reporter_password_hash
+      - MR_UPLOAD_CHUNK_MB=32           # cada pedaço termina bem antes do readTimeout de 60 s do Traefik v3
+      - COOKIE_SECURE=1
+    secrets:
+      - meeting_reporter_password_hash
+    volumes:
+      - $CONTAINER_PATH/meeting-reporter/data:/data            # jobs.db (SQLite) + session.key + relatórios/transcrições (entra no backup)
+      - /mnt/home-server/data/meeting-reporter/work:/work      # vídeo, áudio, frames brutos (HD, SEM backup, apagados ao fim)
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    mem_limit: 512m
+    cpus: 0.5
+    labels:
+      - "wud.watch=false"
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik"
+      - "traefik.http.services.vtr.loadbalancer.server.port=8000"
+      - "traefik.http.routers.vtr.rule=Host(`vtr.$DOMAIN`)"
+      - "traefik.http.routers.vtr.entrypoints=websecure"
+      - "traefik.http.routers.vtr.tls=true"
+      - "traefik.http.routers.vtr.middlewares=chain-no-auth@file"
+
+  # Worker: pega um job por vez da fila e roda as etapas (áudio -> transcrição -> frames -> análise -> relatório).
+  # Retoma da última etapa concluída se o container cair. Sem Traefik, sem porta.
+  meeting-reporter-worker:
+    build:
+      context: $HOME/meeting-reporter
+    image: local/meeting-reporter:0.5.0
+    container_name: meeting-reporter-worker
+    command: ["worker"]
+    user: "1000:1000"
+    init: true                          # ffmpeg/mmdc/Chromium são processos filhos: init recolhe zumbis e repassa sinais
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m                  # Chromium do mmdc; o áudio .wav vai para /work, não para cá
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    depends_on:
+      - meeting-reporter-web            # o web cria o schema do SQLite
+    networks:
+      - meeting_reporter                # bridge própria com saída: Claude (api.anthropic.com) e Gotify (https://gotify.$DOMAIN)
+    environment:
+      - TZ=$TZ
+      - HOME=/tmp                       # Chromium/Node precisam de um HOME gravável com read_only
+      - MR_DATA_DIR=/data
+      - MR_WORK_DIR=/work
+      # Análise: Claude Code headless pela assinatura (sem API key). O token só entra no ambiente do subprocesso.
+      - CLAUDE_CODE_OAUTH_TOKEN_FILE=/run/secrets/meeting_reporter_claude_token
+      - CLAUDE_MODEL_TEXT=opus          # passada do texto (relatório, fluxogramas)
+      - CLAUDE_MODEL_VISION=sonnet      # seleção e legendas dos prints
+      - CLAUDE_MAX_OUTPUT_TOKENS=64000  # inclui o raciocínio do modelo: 12 min de reunião = 23,7 mil (teto do opus: 128 mil)
+      - MAX_REPORT_FRAMES=24
+      # Termos a ocultar ("o cliente"): /data/config/termos-ocultos.txt, um por linha (fora do git)
+      - GOTIFY_URL=https://gotify.$DOMAIN
+      - GOTIFY_TOKEN_FILE=/run/secrets/gotify_meeting_reporter_token
+      - MR_PUBLIC_URL=https://vtr.$DOMAIN
+      - WHISPER_MODEL=large-v3-turbo
+      - WHISPER_COMPUTE_TYPE=int8
+      - WHISPER_THREADS=3
+      - OMP_NUM_THREADS=3
+      - HF_HOME=/models
+      - HF_HUB_OFFLINE=1                # modelo já está em /models; para trocar de modelo, tirar por 1 job
+      - SCENE_THRESHOLD=0.03
+      - MAX_FRAMES=150
+      - CROP_RIGHT=0.87
+      - CROP_TOP=0.035
+      - CROP_BOTTOM=0.965
+      - REPORT_IMG_WIDTH=1100
+      - REPORT_IMG_QUALITY=74
+      - DELETE_VIDEO_AFTER=true         # vídeo tem telas internas do cliente: apagar ao fim por padrão
+    secrets:
+      - meeting_reporter_claude_token
+      - gotify_meeting_reporter_token
+    volumes:
+      - $CONTAINER_PATH/meeting-reporter/data:/data
+      - /mnt/home-server/data/meeting-reporter/work:/work
+      - /mnt/home-server/data/meeting-reporter/models:/models  # modelo do Whisper (~1,6 GB), baixado 1 vez; HD, sem backup
+    healthcheck:
+      # o worker grava /tmp/heartbeat a cada 30 s numa thread própria (também durante a transcrição)
+      test: ["CMD", "python", "-c", "import os,sys,time; sys.exit(0 if time.time()-os.path.getmtime('/tmp/heartbeat')<120 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    mem_limit: 3584m                    # Whisper turbo int8: pico medido 2,9 GB (8 min de áudio); ocioso ~30 MB
+    cpus: 3.0                           # deixa 1 núcleo livre para o resto da VM
+    cpu_shares: 512                     # em disputa de CPU, os outros containers (peso 1024) têm prioridade
+    labels:
+      - "wud.watch=false"

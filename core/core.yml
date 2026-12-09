@@ -25,6 +25,9 @@ networks:
   nextcloud:
     name: nextcloud
     driver: bridge
+  meeting_reporter:  # so o meeting-reporter-worker; com saida (API da Anthropic, Gotify por HTTPS)
+    name: meeting_reporter
+    driver: bridge
 
 #### Volumes ####
 volumes:
@@ -47,6 +50,12 @@ secrets:
     file: $SECRETS_PATH/basic_auth_credentials
   gotify_wud_token:
     file: $SECRETS_PATH/gotify_wud_token
+  meeting_reporter_claude_token:  # token do claude setup-token (so do worker; separado do Idira)
+    file: $SECRETS_PATH/meeting_reporter_claude_token
+  gotify_meeting_reporter_token:  # app "Meeting Reporter" no Gotify
+    file: $SECRETS_PATH/gotify_meeting_reporter_token
+  meeting_reporter_password_hash: # hash argon2 da senha da pagina vtr.$DOMAIN
+    file: $SECRETS_PATH/meeting_reporter_password_hash
 
 # Include core and media services
 include:
@@ -89,6 +98,9 @@ include:
   # - $PROJECT_PATH/media-stack/overseerr.yml   # removido na migracao (2026-11)
   # - $PROJECT_PATH/media-stack/jellyseerr.yml   # substituido pelo Seerr (G4, 2026-11)
   - $PROJECT_PATH/media-stack/seerr.yml
+
+  #### AGENTES ####
+  - $PROJECT_PATH/core/meeting-reporter.yml
 
     #### TOOLS ####
   # - $PROJECT_PATH/core/hrconvert2.yml   # removido (imagem de 2022 sem manutencao) 2026-11
