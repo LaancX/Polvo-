@@ -8,7 +8,7 @@ services:
   meeting-reporter-web:
     build:
       context: $HOME/meeting-reporter
-    image: local/meeting-reporter:0.5.0
+    image: local/meeting-reporter:0.5.1
     container_name: meeting-reporter-web
     command: ["web"]
     user: "1000:1000"
@@ -56,7 +56,7 @@ services:
   meeting-reporter-worker:
     build:
       context: $HOME/meeting-reporter
-    image: local/meeting-reporter:0.5.0
+    image: local/meeting-reporter:0.5.1
     container_name: meeting-reporter-worker
     command: ["worker"]
     user: "1000:1000"

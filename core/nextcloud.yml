@@ -66,7 +66,7 @@ services:
 
 # Speeds up Nextcloud by reducing the time spent "looking" for things
   nc-redis:
-    image: redis:8.12.0-alpine
+    image: redis:8.12.1-alpine
     container_name: nc-redis
     labels:
       - "wud.compose.file=$PROJECT_PATH/core/nextcloud.yml"

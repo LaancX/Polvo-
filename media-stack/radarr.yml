@@ -2,7 +2,7 @@ services:
 # Radarr - Automatically download movies via Usenet and the qBittorrent
   radarr:
     container_name: radarr
-    image: linuxserver/radarr:7.0.3.10918-ls328
+    image: linuxserver/radarr:7.0.3.10918-ls329
     restart: unless-stopped
     security_opt:
       - no-new-privileges:true
