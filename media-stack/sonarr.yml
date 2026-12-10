@@ -1,7 +1,7 @@
 services:
   # Sonarr - Automatically download TV Shows via Usenet and the qBittorrent
   sonarr:
-    image: linuxserver/sonarr:4.0.20.3014-ls7
+    image: linuxserver/sonarr:4.0.20.3014-ls8
     container_name: sonarr
     security_opt:
       - no-new-privileges:true
@@ -28,6 +28,9 @@ services:
       # WUD (2026-11-28): arquivo a reescrever e politica de auto-update
       - "wud.compose.file=$PROJECT_PATH/media-stack/sonarr.yml"
       - "wud.trigger.include=dockercompose.auto:minor,gotify.avisos"
+      # A linuxserver reiniciou a numeracao -lsN: as tags antigas com 3 digitos (ex.: -ls329, out/2026) sao
+      # MAIS VELHAS que as -ls1..ls99 atuais, mas o WUD as ve como maiores. Ignorar (10/12/2026).
+      - "wud.tag.exclude=-ls[1-9][0-9][0-9]$$"
       - "traefik.enable=true"
       # Service (app port)
       - "traefik.http.services.sonarr.loadbalancer.server.port=8989"
