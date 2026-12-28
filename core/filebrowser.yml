@@ -1,41 +1,48 @@
 services:
-  # File Browser - Explorer
+  # FileBrowser Quantum - gerenciador de arquivos (login só pelo Pocket ID)
   filebrowser:
-    image: filebrowser/filebrowser:v2.63.23-s6
+    image: gtstef/filebrowser:2.1.1-stable-slim
     container_name: filebrowser
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
     security_opt:
       - no-new-privileges:true
-    restart: unless-stopped
-    # profiles: ["apps", "all"]
+    mem_limit: 512m
+    cpus: 1.0
     networks:
       - traefik
-    # ports:
-    #   - "81:80"
-    volumes:
-      - $HOME_SERVER_PATH:/srv
-      - $CONTAINER_PATH/filebrowser/config:/config
+    # O app não lê segredo de arquivo (*_FILE): o segredo é exportado só dentro do processo
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - 'export FILEBROWSER_OIDC_CLIENT_SECRET="$$(cat /run/secrets/filebrowser_oidc_secret)" && exec ./filebrowser'
     environment:
       TZ: $TZ
-      PUID: $PUID
-      PGID: $PGID
+      FILEBROWSER_OIDC_CLIENT_ID: $FILEBROWSER_OIDC_ID
+    volumes:
+      # Só data/: backups, home antiga e Nextcloud ficam fora
+      - $HOME_SERVER_PATH/data:/srv
+      - $CONTAINER_PATH/filebrowser/data:/home/filebrowser/data
+    secrets:
+      - filebrowser_oidc_secret
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     labels:
       - "sablier.enable=true"
       - "sablier.group=filebrowser"
       - "sablier.running-hours=04:00-05:30"
       - "traefik.docker.allownonrunning=true"
-      - "traefik.http.routers.filebrowser.middlewares=sablier-filebrowser@file"
-      # WUD (2026-11-28): arquivo a reescrever e politica de auto-update
+      # WUD: só patch automático; minor/major só avisa
       - "wud.compose.file=$PROJECT_PATH/core/filebrowser.yml"
-      - "wud.trigger.include=dockercompose.auto:minor,gotify.avisos"
+      - "wud.trigger.include=dockercompose.auto:patch,gotify.avisos"
+      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+-stable-slim$$"
       - "traefik.enable=true"
-      # Service (app port)
-      - "traefik.http.services.filebrowser.loadbalancer.server.port=80"
-      # Domain rule
+      - "traefik.http.services.filebrowser.loadbalancer.server.port=8080"
       - "traefik.http.routers.filebrowser.rule=Host(`filebrowser.$DOMAIN`)"
-      # Entrypoint
       - "traefik.http.routers.filebrowser.entrypoints=websecure"
-      # Enable tls
       - "traefik.http.routers.filebrowser.tls=true"
-      # Redirect from http to https
-      - "traefik.http.middlewares.filebrowser-https-redirect.redirectscheme.scheme=https"
-  
+      - "traefik.http.routers.filebrowser.middlewares=chain-no-auth@file,sablier-filebrowser@file"

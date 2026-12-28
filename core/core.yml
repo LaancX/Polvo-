@@ -84,6 +84,8 @@ secrets:
     file: $SECRETS_PATH/wud_oidc_secret
   dozzle_oidc_secret:
     file: $SECRETS_PATH/dozzle_oidc_secret
+  filebrowser_oidc_secret:
+    file: $SECRETS_PATH/filebrowser_oidc_secret
 
 # Include core and media services
 include:
