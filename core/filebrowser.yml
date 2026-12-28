@@ -19,6 +19,11 @@ services:
       PUID: $PUID
       PGID: $PGID
     labels:
+      - "sablier.enable=true"
+      - "sablier.group=filebrowser"
+      - "sablier.running-hours=04:00-05:30"
+      - "traefik.docker.allownonrunning=true"
+      - "traefik.http.routers.filebrowser.middlewares=sablier-filebrowser@file"
       # WUD (2026-11-28): arquivo a reescrever e politica de auto-update
       - "wud.compose.file=$PROJECT_PATH/core/filebrowser.yml"
       - "wud.trigger.include=dockercompose.auto:minor,gotify.avisos"

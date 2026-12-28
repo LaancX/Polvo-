@@ -10,14 +10,16 @@ services:
     # ports:
     #   - 3001:3001
     networks:
-      - traefik
-      - socket_proxy
+      kuma:
+      socket_proxy:
+        gw_priority: 1
     restart: unless-stopped
     labels:
       # WUD (2026-11-28): arquivo a reescrever e politica de auto-update
       - "wud.compose.file=$PROJECT_PATH/core/uptime-kuma.yml"
       - "wud.trigger.include=dockercompose.auto:minor,gotify.avisos"
       - "traefik.enable=true"
+      - "traefik.docker.network=kuma"
       # Service (app port)
       - "traefik.http.services.uptime-kuma.loadbalancer.server.port=3001"
       # Domain rule
@@ -26,6 +28,7 @@ services:
       - "traefik.http.routers.uptime-kuma.entrypoints=websecure"
       # Enable tls
       - "traefik.http.routers.uptime-kuma.tls=true"
+      - "traefik.http.routers.uptime-kuma.middlewares=sso@file"
       # Redirect from http to https
       - "traefik.http.middlewares.uptime-kuma-https-redirect.redirectscheme.scheme=https"
       

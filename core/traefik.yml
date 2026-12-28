@@ -16,6 +16,11 @@ services:
       traefik:
         ipv4_address: 192.168.90.254
       socket_proxy:
+        gw_priority: 1   # entrada/saida do Traefik continua por aqui (idira-lan libera 192.168.91.1)
+      sablier:
+      arr:
+        ipv4_address: 192.168.94.254   # IP liberado sem senha no qBittorrent
+      kuma:
     ports:
       - target: 80
         published: 80
@@ -35,6 +40,7 @@ services:
       - "$CONTAINER_PATH/traefik/rules:/rules"
       - "$CONTAINER_PATH/traefik/letsencrypt/acme.json:/acme.json"
       - "$CONTAINER_PATH/traefik/traefik.yml:/traefik.yml:ro"
+      - "$CONTAINER_PATH/traefik/plugins-local:/plugins-local:ro"
       - $LOG_PATH:/logs
     labels:
       # WUD (2026-11-28): arquivo a reescrever e politica de auto-update

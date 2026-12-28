@@ -25,9 +25,28 @@ networks:
   nextcloud:
     name: nextcloud
     driver: bridge
+  sablier:  # so Traefik <-> Sablier (e o proprio host); sem saida
+    name: sablier
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        - subnet: 192.168.93.0/24
   meeting_reporter:  # so o meeting-reporter-worker; com saida (API da Anthropic, Gotify por HTTPS)
     name: meeting_reporter
     driver: bridge
+  arr:    # *arr, qBittorrent e Seerr + Traefik; fora dela ninguem os alcanca
+    name: arr
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.94.0/24
+  kuma:   # so Traefik <-> Uptime Kuma
+    name: kuma
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 192.168.95.0/24
 
 #### Volumes ####
 volumes:
@@ -57,15 +76,26 @@ secrets:
   meeting_reporter_password_hash: # hash argon2 da senha da pagina vtr.$DOMAIN
     file: $SECRETS_PATH/meeting_reporter_password_hash
 
+  pocket_id_encryption_key:
+    file: $SECRETS_PATH/pocket_id_encryption_key
+  tinyauth_oidc_secret:
+    file: $SECRETS_PATH/tinyauth_oidc_secret
+  wud_oidc_secret:
+    file: $SECRETS_PATH/wud_oidc_secret
+  dozzle_oidc_secret:
+    file: $SECRETS_PATH/dozzle_oidc_secret
+
 # Include core and media services
 include:
   #### CORE ####
   - $PROJECT_PATH/core/socket_proxy.yml
+  - $PROJECT_PATH/core/sablier.yml
   - $PROJECT_PATH/core/dozzle.yml
   # - $PROJECT_PATH/core/homepage.yml   # removido na migracao (2026-11)
   - $PROJECT_PATH/core/gotify.yml
   - $PROJECT_PATH/core/uptime-kuma.yml
   - $PROJECT_PATH/core/traefik.yml
+  - $PROJECT_PATH/core/sso.yml
 
 ### STATISTICS ####
   # - $PROJECT_PATH/media-stack/tautulli.yml   # removido na migracao (2026-11)

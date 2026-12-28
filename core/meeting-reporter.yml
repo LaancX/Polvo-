@@ -42,6 +42,11 @@ services:
     mem_limit: 512m
     cpus: 0.5
     labels:
+      - "sablier.enable=true"
+      - "sablier.group=vtr"
+      - "sablier.running-hours=00:00-23:59"
+      - "sablier.running-days=Mon,Tue,Wed,Thu,Fri"
+      - "traefik.docker.allownonrunning=true"
       - "wud.watch=false"
       - "traefik.enable=true"
       - "traefik.docker.network=traefik"
@@ -49,7 +54,7 @@ services:
       - "traefik.http.routers.vtr.rule=Host(`vtr.$DOMAIN`)"
       - "traefik.http.routers.vtr.entrypoints=websecure"
       - "traefik.http.routers.vtr.tls=true"
-      - "traefik.http.routers.vtr.middlewares=chain-no-auth@file"
+      - "traefik.http.routers.vtr.middlewares=chain-no-auth@file,sablier-vtr@file"
 
   # Worker: pega um job por vez da fila e roda as etapas (áudio -> transcrição -> frames -> análise -> relatório).
   # Retoma da última etapa concluída se o container cair. Sem Traefik, sem porta.

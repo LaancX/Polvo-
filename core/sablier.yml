@@ -1,0 +1,28 @@
+services:
+  # Liga e para containers sob demanda. Usa o socket-proxy-wud (POST=1); o socket-proxy segue so leitura.
+  # Sem label wud.trigger.include: o WUD so avisa, porque este container tem escrita no Docker.
+  sablier:
+    image: sablierapp/sablier:1.22.1
+    container_name: sablier
+    command: ["start", "--provider.name=docker"]
+    user: "1000:1000"
+    init: true
+    read_only: true
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    cpus: 0.5
+    environment:
+      - TZ=$TZ
+      - DOCKER_HOST=tcp://socket-proxy-wud:2375
+      - SABLIER_PROVIDER_REJECT_UNLABELED_REQUESTS=true
+    networks:
+      socket_proxy_wud:
+      sablier:
+        ipv4_address: 192.168.93.250
+    healthcheck:
+      test: ["CMD", "sablier", "health"]
+      interval: 15s
+      timeout: 3s
+      retries: 3

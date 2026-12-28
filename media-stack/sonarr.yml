@@ -1,17 +1,18 @@
 services:
   # Sonarr - Automatically download TV Shows via Usenet and the qBittorrent
   sonarr:
-    image: linuxserver/sonarr:4.0.20.3014-ls8
+    image: linuxserver/sonarr:4.0.20.3014-ls9
     container_name: sonarr
     security_opt:
       - no-new-privileges:true
     logging:
       driver: json-file
     networks:
-      - traefik
+      - arr
     # profiles: ["media", "arrs", "all"]
     environment:
       TZ: $TZ
+      SONARR__AUTH__METHOD: External
       PUID: $PUID
       PGID: $PGID
     volumes:
@@ -25,6 +26,11 @@ services:
     #   - 8989:8989
     restart: unless-stopped
     labels:
+      - "sablier.enable=true"
+      - "sablier.group=media"
+      - "sablier.running-hours=04:00-05:30"
+      - "traefik.docker.allownonrunning=true"
+      - "traefik.http.routers.sonarr.middlewares=sso@file,sablier-media@file"
       # WUD (2026-11-28): arquivo a reescrever e politica de auto-update
       - "wud.compose.file=$PROJECT_PATH/media-stack/sonarr.yml"
       - "wud.trigger.include=dockercompose.auto:minor,gotify.avisos"
@@ -32,6 +38,7 @@ services:
       # MAIS VELHAS que as -ls1..ls99 atuais, mas o WUD as ve como maiores. Ignorar (10/12/2026).
       - "wud.tag.exclude=-ls[1-9][0-9][0-9]$$"
       - "traefik.enable=true"
+      - "traefik.docker.network=arr"
       # Service (app port)
       - "traefik.http.services.sonarr.loadbalancer.server.port=8989"
       # Domain rule
@@ -52,3 +59,9 @@ services:
       - homepage.widget.url=https://sonarr.$DOMAIN
       - homepage.widget.key=$SONARR_KEY
       - homepage.widget.enableQueue=true
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:8989/ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s

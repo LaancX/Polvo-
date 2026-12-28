@@ -19,7 +19,17 @@ services:
       # DOZZLE_FILTER: "label=log_me" # limits logs displayed to containers with this label
       DOCKER_HOST: tcp://socket-proxy:2375  # acesso ao Docker so pelo socket-proxy
       DOZZLE_NO_ANALYTICS: "true"
+      # SSO pelo Pocket ID (2026-12-23). Papel vem do claim dozzle_roles do usuario.
+      # Para voltar ao login local (users.yml): remover as linhas DOZZLE_AUTH_*
+      DOZZLE_AUTH_PROVIDER: oidc
+      DOZZLE_AUTH_OIDC_ISSUER: https://id.$DOMAIN
+      DOZZLE_AUTH_OIDC_CLIENT_ID: $DOZZLE_OIDC_ID
+      DOZZLE_AUTH_OIDC_CLIENT_SECRET_FILE: /run/secrets/dozzle_oidc_secret
+      DOZZLE_AUTH_OIDC_NAME: Pocket ID
+      DOZZLE_AUTH_TTL: 168h
     # Sem /var/run/docker.sock: o Docker e acessado via socket-proxy (DOCKER_HOST)
+    secrets:
+      - dozzle_oidc_secret
     volumes:
       # /data: usuarios (users.yml) e escolhas do setup wizard (dozzle.yml)
       - $CONTAINER_PATH/dozzle/data:/data

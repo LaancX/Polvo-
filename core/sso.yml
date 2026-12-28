@@ -1,0 +1,85 @@
+services:
+  pocket-id:
+    image: ghcr.io/pocket-id/pocket-id:v3.3.0
+    container_name: pocket-id
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 0.5
+    networks:
+      - traefik
+    environment:
+      TZ: $TZ
+      APP_URL: https://id.$DOMAIN
+      TRUST_PROXY: "192.168.90.254"
+      ENCRYPTION_KEY_FILE: /run/secrets/pocket_id_encryption_key
+      ANALYTICS_DISABLED: "true"
+    volumes:
+      - $CONTAINER_PATH/pocket-id/data:/app/data
+    tmpfs:
+      - /app/cache
+    secrets:
+      - pocket_id_encryption_key
+    healthcheck:
+      test: ["CMD", "/app/pocket-id", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.services.pocket-id.loadbalancer.server.port=1411"
+      - "traefik.http.routers.pocket-id.rule=Host(`id.$DOMAIN`)"
+      - "traefik.http.routers.pocket-id.entrypoints=websecure"
+      - "traefik.http.routers.pocket-id.tls=true"
+      - "traefik.http.routers.pocket-id.middlewares=chain-no-auth@file"
+
+  tinyauth:
+    image: ghcr.io/tinyauthapp/tinyauth:v5.2.0
+    container_name: tinyauth
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    cpus: 0.5
+    networks:
+      - traefik
+    environment:
+      TZ: $TZ
+      TINYAUTH_APPURL: https://auth.$DOMAIN
+      TINYAUTH_DATABASE_PATH: /data/tinyauth.db
+      TINYAUTH_ANALYTICS_ENABLED: "false"
+      TINYAUTH_AUTH_SECURECOOKIE: "true"
+      TINYAUTH_AUTH_SESSIONEXPIRY: "604800"   # 7 dias
+      TINYAUTH_AUTH_TRUSTEDPROXIES: "192.168.90.254"
+      TINYAUTH_OAUTH_AUTOREDIRECT: pocketid
+      TINYAUTH_OAUTH_PROVIDERS_POCKETID_NAME: Pocket ID
+      TINYAUTH_OAUTH_PROVIDERS_POCKETID_CLIENTID: $TINYAUTH_OIDC_ID
+      TINYAUTH_OAUTH_PROVIDERS_POCKETID_CLIENTSECRETFILE: /run/secrets/tinyauth_oidc_secret
+      TINYAUTH_OAUTH_PROVIDERS_POCKETID_AUTHURL: https://id.$DOMAIN/authorize
+      TINYAUTH_OAUTH_PROVIDERS_POCKETID_TOKENURL: https://id.$DOMAIN/api/oidc/token
+      TINYAUTH_OAUTH_PROVIDERS_POCKETID_USERINFOURL: https://id.$DOMAIN/api/oidc/userinfo
+      TINYAUTH_OAUTH_PROVIDERS_POCKETID_REDIRECTURL: https://auth.$DOMAIN/api/oauth/callback/pocketid
+      TINYAUTH_OAUTH_PROVIDERS_POCKETID_SCOPES: openid email profile groups
+    volumes:
+      - $CONTAINER_PATH/tinyauth:/data
+    secrets:
+      - tinyauth_oidc_secret
+    healthcheck:
+      test: ["CMD", "tinyauth", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.services.tinyauth.loadbalancer.server.port=3000"
+      - "traefik.http.routers.tinyauth.rule=Host(`auth.$DOMAIN`)"
+      - "traefik.http.routers.tinyauth.entrypoints=websecure"
+      - "traefik.http.routers.tinyauth.tls=true"
+      - "traefik.http.routers.tinyauth.middlewares=chain-no-auth@file"

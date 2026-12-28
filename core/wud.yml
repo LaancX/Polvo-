@@ -18,6 +18,13 @@ services:
     environment:
       TZ: $TZ
       DOCKER_HOST: tcp://socket-proxy-wud:2375
+      WUD_PUBLIC_URL: https://wud.$DOMAIN
+      WUD_AUTH_OIDC_POCKETID_CLIENTID: $WUD_OIDC_ID
+      WUD_AUTH_OIDC_POCKETID_CLIENTSECRET__FILE: /run/secrets/wud_oidc_secret
+      WUD_AUTH_OIDC_POCKETID_DISCOVERY: https://id.$DOMAIN/.well-known/openid-configuration
+      WUD_AUTH_OIDC_POCKETID_SCOPE: openid email profile groups
+      WUD_AUTH_OIDC_POCKETID_ADMINGROUP: homelab_admin
+      WUD_AUTH_OIDC_POCKETID_DEFAULTROLE: none
       # Watcher (2026-11-28): checagem diaria 05:00 (TZ), espera de 3 dias antes de considerar uma versao nova
       WUD_WATCHER_LOCAL_HOST: socket-proxy-wud
       WUD_WATCHER_LOCAL_PORT: "2375"
@@ -43,6 +50,7 @@ services:
       - $PROJECT_PATH/media-stack:$PROJECT_PATH/media-stack
     secrets:
       - gotify_wud_token
+      - wud_oidc_secret
       
     labels:
       - "traefik.enable=true"

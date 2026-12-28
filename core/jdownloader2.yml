@@ -15,6 +15,11 @@ services:
       - $CONTAINER_PATH/jdownloader-2/config:/config:rw
       - $DATA_PATH/downloads:/output:rw
     labels:
+      - "sablier.enable=true"
+      - "sablier.group=jdownloader"
+      - "sablier.running-hours=04:00-05:30"
+      - "traefik.docker.allownonrunning=true"
+      - "traefik.http.routers.jdownloader2.middlewares=sablier-jdownloader@file"
       # WUD (2026-11-28): arquivo a reescrever e politica de auto-update
       - "wud.compose.file=$PROJECT_PATH/core/jdownloader2.yml"
       - "wud.trigger.include=dockercompose.auto:minor,gotify.avisos"
@@ -29,3 +34,9 @@ services:
       - "traefik.http.routers.jdownloader2.tls=true"
       # Redirect from http to https
       - "traefik.http.middlewares.jdownloader2-https-redirect.redirectscheme.scheme=https"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:5800/"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s

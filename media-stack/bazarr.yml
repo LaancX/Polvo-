@@ -1,7 +1,7 @@
 services:
   # Bazarr - Manages and downloads subtitles based on my requirements
   bazarr:
-    image: linuxserver/bazarr:v1.6.2-ls375
+    image: linuxserver/bazarr:v1.6.3-ls377
     container_name: bazarr
     security_opt:
       - no-new-privileges:true
@@ -9,7 +9,7 @@ services:
       driver: json-file
     # profiles: ["media", "arrs", "all"]
     networks:
-      - traefik 
+      - arr
     environment:
       TZ: $TZ
       PUID: $PUID
@@ -22,10 +22,16 @@ services:
     #   - 6767:6767
     restart: unless-stopped
     labels:
+      - "sablier.enable=true"
+      - "sablier.group=media"
+      - "sablier.running-hours=04:00-05:30"
+      - "traefik.docker.allownonrunning=true"
+      - "traefik.http.routers.bazarr.middlewares=sso@file,sablier-media@file"
       # WUD (2026-11-28): arquivo a reescrever e politica de auto-update
       - "wud.compose.file=$PROJECT_PATH/media-stack/bazarr.yml"
       - "wud.trigger.include=dockercompose.auto:minor,gotify.avisos"
       - "traefik.enable=true"
+      - "traefik.docker.network=arr"
       # Service (app port)
       - "traefik.http.services.bazarr.loadbalancer.server.port=6767"
       # Domain rule
@@ -44,3 +50,9 @@ services:
       - homepage.widget.type=bazarr
       - homepage.widget.url=https://bazarr.$DOMAIN
       - homepage.widget.key=$BAZARR_KEY
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:6767/"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
