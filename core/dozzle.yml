@@ -18,6 +18,7 @@ services:
       DOZZLE_FILTER: "status=running"
       # DOZZLE_FILTER: "label=log_me" # limits logs displayed to containers with this label
       DOCKER_HOST: tcp://socket-proxy:2375  # acesso ao Docker so pelo socket-proxy
+      DOZZLE_REMOTE_AGENT: 100.103.230.47:7007  # agente do polvo-oci, pelo Tailscale
       DOZZLE_NO_ANALYTICS: "true"
       # SSO pelo Pocket ID (2026-12-23). Papel vem do claim dozzle_roles do usuario.
       # Para voltar ao login local (users.yml): remover as linhas DOZZLE_AUTH_*
