@@ -44,5 +44,7 @@ services:
       - "traefik.http.routers.netdata.entrypoints=websecure"
       # Enable tls
       - "traefik.http.routers.netdata.tls=true"
+      # Login unico (Tinyauth)
+      - "traefik.http.routers.netdata.middlewares=sso@file"
       # Redirect from http to https
       - "traefik.http.middlewares.netdata-https-redirect.redirectscheme.scheme=https"
