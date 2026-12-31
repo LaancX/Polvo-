@@ -1,0 +1,33 @@
+services:
+  # Ferramentas de PDF; o arquivo e processado no navegador. Dorme sem uso.
+  bentopdf:
+    image: ghcr.io/alam00000/bentopdf-simple:2.8.12
+    container_name: bentopdf
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 0.5
+    networks:
+      - traefik
+    environment:
+      TZ: $TZ
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    labels:
+      - "sablier.enable=true"
+      - "sablier.group=pdf"
+      - "sablier.running-hours=04:00-05:30"
+      - "traefik.docker.allownonrunning=true"
+      - "wud.compose.file=$PROJECT_PATH/core/bentopdf.yml"
+      - "wud.trigger.include=dockercompose.auto:minor,gotify.avisos"
+      - "traefik.enable=true"
+      - "traefik.http.services.bentopdf.loadbalancer.server.port=8080"
+      - "traefik.http.routers.bentopdf.rule=Host(`pdf.$DOMAIN`)"
+      - "traefik.http.routers.bentopdf.entrypoints=websecure"
+      - "traefik.http.routers.bentopdf.tls=true"
+      - "traefik.http.routers.bentopdf.middlewares=chain-no-auth@file,sso@file,sablier-pdf@file"

@@ -46,15 +46,6 @@ services:
       # Redirect from http to https
       - "traefik.http.middlewares.qbittorrent-https-redirect.redirectscheme.scheme=https"
       
-      # Homepage's
-      - homepage.group=Downloads
-      - homepage.name=qBittorrent
-      - homepage.icon=$ICON_WEB/qbittorrent.png
-      - homepage.href=https://qbittorrent.$DOMAIN
-      - homepage.widget.type=qbittorrent
-      - homepage.widget.url=https://qbittorrent.$DOMAIN
-      - homepage.widget.username=$QBIT_USERNAME
-      - homepage.widget.password=$QBIT_PASSWORD
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:8080/"]
       interval: 10s

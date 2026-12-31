@@ -1,0 +1,31 @@
+services:
+  # IT-Tools (fork mantido por sharevb). Versao fixa; o WUD so avisa. Dorme sem uso.
+  it-tools:
+    image: ghcr.io/sharevb/it-tools:2026.11.22
+    container_name: it-tools
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 0.5
+    networks:
+      - traefik
+    environment:
+      TZ: $TZ
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 8080"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    labels:
+      - "sablier.enable=true"
+      - "sablier.group=tools"
+      - "sablier.running-hours=04:00-05:30"
+      - "traefik.docker.allownonrunning=true"
+      - "traefik.enable=true"
+      - "traefik.http.services.it-tools.loadbalancer.server.port=8080"
+      - "traefik.http.routers.it-tools.rule=Host(`tools.$DOMAIN`)"
+      - "traefik.http.routers.it-tools.entrypoints=websecure"
+      - "traefik.http.routers.it-tools.tls=true"
+      - "traefik.http.routers.it-tools.middlewares=chain-no-auth@file,sso@file,sablier-tools@file"

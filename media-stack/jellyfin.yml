@@ -39,12 +39,3 @@ services:
       # Redirect from http to https
       - "traefik.http.middlewares.jellyfin-https-redirect.redirectscheme.scheme=https"
       
-      # Homepage's
-      - homepage.group=Media
-      - homepage.name=Jellyfin
-      - homepage.icon=$ICON_WEB/jellyfin.png
-      - homepage.href=https://jellyfin.$DOMAIN
-      - homepage.widget.type=jellyfin
-      - homepage.widget.url=https://jellyfin.$DOMAIN
-      - homepage.widget.enableBlocks=true
-      - homepage.widget.key=$JELLYFIN_KEY

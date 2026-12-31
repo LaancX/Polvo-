@@ -50,15 +50,6 @@ services:
       # Redirect from http to https
       - "traefik.http.middlewares.sonarr-https-redirect.redirectscheme.scheme=https"
       
-      # Homepage's
-      - homepage.group=Workers
-      - homepage.name=Sonarr
-      - homepage.icon=$ICON_WEB/sonarr.png
-      - homepage.href=https://sonarr.$DOMAIN
-      - homepage.widget.type=sonarr
-      - homepage.widget.url=https://sonarr.$DOMAIN
-      - homepage.widget.key=$SONARR_KEY
-      - homepage.widget.enableQueue=true
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:8989/ping"]
       interval: 10s

@@ -41,14 +41,6 @@ services:
       # Redirect from http to https
       - "traefik.http.middlewares.prowlarr-https-redirect.redirectscheme.scheme=https"
       
-      # Homepage's
-      - homepage.group=Workers
-      - homepage.name=Prowlarr
-      - homepage.icon=$ICON_WEB/prowlarr.png
-      - homepage.href=https://prowlarr.$DOMAIN
-      - homepage.widget.type=prowlarr
-      - homepage.widget.url=https://prowlarr.$DOMAIN
-      - homepage.widget.key=$PROWLARR_KEY
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:9696/ping"]
       interval: 10s

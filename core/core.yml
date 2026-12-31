@@ -86,6 +86,19 @@ secrets:
     file: $SECRETS_PATH/dozzle_oidc_secret
   filebrowser_oidc_secret:
     file: $SECRETS_PATH/filebrowser_oidc_secret
+  # chaves de API do Homepage (gravadas pelo chaves.sh)
+  homepage_sonarr_key:
+    file: $SECRETS_PATH/homepage_sonarr_key
+  homepage_radarr_key:
+    file: $SECRETS_PATH/homepage_radarr_key
+  homepage_prowlarr_key:
+    file: $SECRETS_PATH/homepage_prowlarr_key
+  homepage_bazarr_key:
+    file: $SECRETS_PATH/homepage_bazarr_key
+  homepage_seerr_key:
+    file: $SECRETS_PATH/homepage_seerr_key
+  homepage_jellyfin_key:
+    file: $SECRETS_PATH/homepage_jellyfin_key
 
 # Include core and media services
 include:
@@ -93,7 +106,7 @@ include:
   - $PROJECT_PATH/core/socket_proxy.yml
   - $PROJECT_PATH/core/sablier.yml
   - $PROJECT_PATH/core/dozzle.yml
-  # - $PROJECT_PATH/core/homepage.yml   # removido na migracao (2026-11)
+  - $PROJECT_PATH/core/homepage.yml
   - $PROJECT_PATH/core/gotify.yml
   - $PROJECT_PATH/core/uptime-kuma.yml
   - $PROJECT_PATH/core/traefik.yml
@@ -135,4 +148,7 @@ include:
   - $PROJECT_PATH/core/meeting-reporter.yml
 
     #### TOOLS ####
+  - $PROJECT_PATH/core/bentopdf.yml
+  - $PROJECT_PATH/core/it-tools.yml
+  - $PROJECT_PATH/core/metube.yml
   # - $PROJECT_PATH/core/hrconvert2.yml   # removido (imagem de 2022 sem manutencao) 2026-11

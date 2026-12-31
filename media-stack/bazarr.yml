@@ -42,14 +42,6 @@ services:
       - "traefik.http.routers.bazarr.tls=true"
       # Redirect from http to https
       - "traefik.http.middlewares.bazarr-https-redirect.redirectscheme.scheme=https"
-      # Homepage's
-      - homepage.group=Workers
-      - homepage.name=Bazarr
-      - homepage.icon=$ICON_WEB/bazarr-light.png
-      - homepage.href=https://bazarr.$DOMAIN
-      - homepage.widget.type=bazarr
-      - homepage.widget.url=https://bazarr.$DOMAIN
-      - homepage.widget.key=$BAZARR_KEY
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:6767/"]
       interval: 10s

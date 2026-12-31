@@ -1,0 +1,37 @@
+services:
+  # Baixa videos (yt-dlp) em MP4 ate 1080p para data/media/youtube (o Jellyfin enxerga).
+  # Nao dorme, para nao cortar downloads.
+  metube:
+    image: ghcr.io/alexta69/metube:2026.12.25
+    container_name: metube
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1g
+    cpus: 1.5
+    networks:
+      - traefik
+    environment:
+      TZ: $TZ
+      PUID: $PUID
+      PGID: $PGID
+      STATE_DIR: /state
+      YTDL_OPTIONS: '{"format_sort": ["res:1080", "vcodec:h264", "ext:mp4:m4a"], "merge_output_format": "mp4"}'
+    volumes:
+      - $DATA_PATH/media/youtube:/downloads
+      - $CONTAINER_PATH/metube/state:/state
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8081/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    labels:
+      - "wud.compose.file=$PROJECT_PATH/core/metube.yml"
+      - "wud.trigger.include=dockercompose.auto:minor,gotify.avisos"
+      - "traefik.enable=true"
+      - "traefik.http.services.metube.loadbalancer.server.port=8081"
+      - "traefik.http.routers.metube.rule=Host(`metube.$DOMAIN`)"
+      - "traefik.http.routers.metube.entrypoints=websecure"
+      - "traefik.http.routers.metube.tls=true"
+      - "traefik.http.routers.metube.middlewares=chain-no-auth@file,sso@file"

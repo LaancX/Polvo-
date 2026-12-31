@@ -46,15 +46,6 @@ services:
       # Redirect from http to https
       - "traefik.http.middlewares.radarr-https-redirect.redirectscheme.scheme=https"
       
-      # Homepage's
-      - homepage.group=Workers
-      - homepage.name=Radarr
-      - homepage.icon=$ICON_WEB/radarr.png
-      - homepage.href=https://radarr.$DOMAIN
-      - homepage.widget.type=radarr
-      - homepage.widget.url=https://radarr.$DOMAIN
-      - homepage.widget.key=$RADARR_KEY
-      - homepage.widget.enableQueue=true
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:7878/ping"]
       interval: 10s
