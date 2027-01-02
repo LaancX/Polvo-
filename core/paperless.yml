@@ -1,0 +1,88 @@
+services:
+  # Paperless-ngx - documentos digitalizados com busca no texto (OCR). Banco SQLite.
+  # Fora do Sablier: tem tarefas de fundo (fila de OCR, agendador).
+  paperless:
+    image: ghcr.io/paperless-ngx/paperless-ngx:3.6.3
+    container_name: paperless
+    # Sem "user:": a imagem so instala o OCR em portugues se iniciar como root; os processos rodam como 1000.
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 1536m
+    cpus: 2.0
+    depends_on:
+      paperless-redis:
+        condition: service_healthy
+    networks:
+      - traefik
+      - paperless
+    environment:
+      TZ: $TZ
+      USERMAP_UID: "1000"
+      USERMAP_GID: "1000"
+      PAPERLESS_URL: https://paperless.$DOMAIN
+      PAPERLESS_TIME_ZONE: $TZ
+      PAPERLESS_TRUSTED_PROXIES: "192.168.90.254"
+      PAPERLESS_REDIS: redis://paperless-redis:6379
+      PAPERLESS_DBENGINE: sqlite
+      PAPERLESS_OCR_LANGUAGES: por              # instala o pacote de portugues
+      PAPERLESS_OCR_LANGUAGE: por+eng+spa
+      PAPERLESS_TASK_WORKERS: "1"
+      PAPERLESS_THREADS_PER_WORKER: "2"
+      PAPERLESS_SECRET_KEY_FILE: /run/secrets/paperless_secret_key
+      PAPERLESS_ADMIN_USER: rafa                # conta local de emergencia
+      PAPERLESS_ADMIN_PASSWORD_FILE: /run/secrets/paperless_admin_password
+      PAPERLESS_APPS: allauth.socialaccount.providers.openid_connect
+      PAPERLESS_SOCIALACCOUNT_PROVIDERS_FILE: /run/secrets/paperless_oidc
+      PAPERLESS_SOCIALACCOUNT_ALLOW_SIGNUPS: "false"
+    secrets:
+      - paperless_secret_key
+      - paperless_admin_password
+      - paperless_oidc
+    volumes:
+      - $CONTAINER_PATH/paperless/data:/usr/src/paperless/data
+      - $CONTAINER_PATH/paperless/media:/usr/src/paperless/media
+      - $CONTAINER_PATH/paperless/consume:/usr/src/paperless/consume
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:8000"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 180s
+    labels:
+      - "wud.compose.file=$PROJECT_PATH/core/paperless.yml"
+      - "wud.trigger.include=dockercompose.auto:patch,gotify.avisos"
+      - "traefik.enable=true"
+      - "traefik.docker.network=traefik"
+      - "traefik.http.services.paperless.loadbalancer.server.port=8000"
+      - "traefik.http.routers.paperless.rule=Host(`paperless.$DOMAIN`)"
+      - "traefik.http.routers.paperless.entrypoints=websecure"
+      - "traefik.http.routers.paperless.tls=true"
+      - "traefik.http.routers.paperless.middlewares=chain-no-auth@file"
+
+  # Fila de tarefas do Paperless
+  paperless-redis:
+    image: redis:8.12.2-alpine
+    container_name: paperless-redis
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    cpus: 0.5
+    networks:
+      - paperless
+    environment:
+      TZ: $TZ
+    volumes:
+      - $CONTAINER_PATH/paperless/redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    labels:
+      - "wud.compose.file=$PROJECT_PATH/core/paperless.yml"
+      - "wud.trigger.include=dockercompose.auto:patch,gotify.avisos"
