@@ -47,6 +47,10 @@ networks:
     ipam:
       config:
         - subnet: 192.168.95.0/24
+  paperless:  # so Paperless <-> Redis dele; sem saida
+    name: paperless
+    driver: bridge
+    internal: true
 
 #### Volumes ####
 volumes:
@@ -86,6 +90,12 @@ secrets:
     file: $SECRETS_PATH/dozzle_oidc_secret
   filebrowser_oidc_secret:
     file: $SECRETS_PATH/filebrowser_oidc_secret
+  paperless_secret_key:
+    file: $SECRETS_PATH/paperless_secret_key
+  paperless_admin_password:
+    file: $SECRETS_PATH/paperless_admin_password
+  paperless_oidc:
+    file: $SECRETS_PATH/paperless_oidc
 
 # Include core and media services
 include:
@@ -95,6 +105,7 @@ include:
   - $PROJECT_PATH/core/dozzle.yml
   - $PROJECT_PATH/core/gotify.yml
   - $PROJECT_PATH/core/uptime-kuma.yml
+  - $PROJECT_PATH/core/adguard.yml
   - $PROJECT_PATH/core/traefik.yml
   - $PROJECT_PATH/core/sso.yml
 
@@ -112,6 +123,7 @@ include:
   #### Storage ####
   - $PROJECT_PATH/core/nextcloud.yml 
   - $PROJECT_PATH/core/filebrowser.yml
+  - $PROJECT_PATH/core/paperless.yml
 
   #### MEDIA ####
   # - $PROJECT_PATH/media-stack/plex.yml   # removido na migracao (2026-11)

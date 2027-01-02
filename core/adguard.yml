@@ -1,0 +1,38 @@
+services:
+  # Segundo DNS da casa: reserva do AdGuard do pi (10.0.0.2). 2027-01-01
+  # A configuracao e copiada do pi a cada 15 min (~/containers/adguard-reserva/sincronizar.sh):
+  # alterar sempre no pi; o que mudar aqui e sobrescrito.
+  adguard-reserva:
+    image: adguard/adguardhome:v1.0.3   # mesma versao do pi; atualizar os dois juntos
+    container_name: adguard-reserva
+    user: "1000:1000"
+    init: true
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    cpus: 0.5
+    environment:
+      - TZ=$TZ
+    networks:
+      - traefik
+    ports:   # DNS nao passa pelo Traefik; so no IP da LAN
+      - "10.0.0.3:53:53/tcp"
+      - "10.0.0.3:53:53/udp"
+    volumes:
+      - $CONTAINER_PATH/adguard-reserva/conf:/opt/adguardhome/conf
+      - $CONTAINER_PATH/adguard-reserva/work:/opt/adguardhome/work
+    healthcheck:
+      test: ["CMD", "nslookup", "pve01.home", "127.0.0.1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    labels:
+      - "wud.watch=false"   # versao acompanha a do pi
+      - "traefik.enable=true"
+      - "traefik.http.services.adguard-reserva.loadbalancer.server.port=80"
+      - "traefik.http.routers.adguard-reserva.rule=Host(`adguard2.$DOMAIN`)"
+      - "traefik.http.routers.adguard-reserva.entrypoints=websecure"
+      - "traefik.http.routers.adguard-reserva.tls=true"
+      - "traefik.http.routers.adguard-reserva.middlewares=chain-no-auth@file"   # login proprio, o mesmo do pi
