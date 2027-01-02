@@ -34,7 +34,7 @@ services:
       WUD_TRIGGER_GOTIFY_AVISOS_URL: http://gotify
       WUD_TRIGGER_GOTIFY_AVISOS_TOKEN__FILE: /run/secrets/gotify_wud_token
       WUD_TRIGGER_GOTIFY_AVISOS_PRIORITY: "5"
-      WUD_TRIGGER_GOTIFY_AVISOS_EVENTS: available,success,failure,rollback
+      WUD_TRIGGER_GOTIFY_AVISOS_EVENTS: success,failure,rollback
       # Auto-update (2026-11-28): reescreve a tag no yml do servico (label wud.compose.file) e recria.
       # So containers com a label wud.trigger.include=dockercompose.auto:<minor|patch> (INCLUDEBYDEFAULT=false).
       WUD_TRIGGER_DOCKERCOMPOSE_AUTO_DRYRUN: "false"
