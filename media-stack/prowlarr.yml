@@ -1,7 +1,7 @@
 services:
 # Prowlarr - Gives the indexers to the arrs services
   prowlarr:
-    image: linuxserver/prowlarr:3.1.0.5799-ls173
+    image: linuxserver/prowlarr:3.2.1.5871-ls175
     container_name: prowlarr
     security_opt:
       - no-new-privileges:true

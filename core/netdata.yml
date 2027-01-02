@@ -1,7 +1,7 @@
 services:
 # Netdata - Monitoramento do servidor
   netdata:
-    image: netdata/netdata:v2.13.1
+    image: netdata/netdata:v2.13.2
     container_name: netdata
     hostname: polvo
     pid: host
