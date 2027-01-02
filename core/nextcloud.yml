@@ -78,7 +78,7 @@ services:
       - "sablier.group=nextcloud"
       - "sablier.running-hours=04:00-05:30"
     healthcheck:
-      test: ["CMD", "mariadb-admin", "ping", "-h", "127.0.0.1"]
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 10s
       timeout: 5s
       retries: 6
